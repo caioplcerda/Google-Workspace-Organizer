@@ -1,0 +1,13 @@
+# Credenciais — NUNCA commitar
+client_secret*.json
+credentials*.json
+*.enc
+.env
+.env.*
+
+# macOS
+.DS_Store
+
+# Node
+node_modules/
+npm-debug.log*
