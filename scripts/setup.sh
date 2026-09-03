@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# setup.sh — Instala e configura o Google Workspace CLI para o google-organizer
+# setup.sh — Install and configure the Google Workspace CLI for google-organizer
 
 set -e
 
@@ -8,84 +8,89 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m'
 
-info()    { echo -e "${GREEN}[setup]${NC} $1"; }
-warn()    { echo -e "${YELLOW}[aviso]${NC} $1"; }
-error()   { echo -e "${RED}[erro]${NC} $1"; exit 1; }
+info()  { echo -e "${GREEN}[setup]${NC} $1"; }
+warn()  { echo -e "${YELLOW}[warn]${NC} $1"; }
+error() { echo -e "${RED}[error]${NC} $1"; exit 1; }
 
-# ── 1. Verifica Node.js ──────────────────────────────────────────────────────
+# ── 1. Check Node.js ─────────────────────────────────────────────────────────
 if ! command -v node &>/dev/null; then
-  error "Node.js não encontrado. Instale em https://nodejs.org e rode este script novamente."
+  error "Node.js not found. Install it from https://nodejs.org and run this script again."
 fi
 
 NODE_VERSION=$(node -v | cut -d'v' -f2 | cut -d'.' -f1)
 if [ "$NODE_VERSION" -lt 18 ]; then
-  error "Node.js >= 18 é necessário. Versão atual: $(node -v)"
+  error "Node.js >= 18 is required. Current version: $(node -v)"
 fi
 
-info "Node.js $(node -v) encontrado."
+info "Found Node.js $(node -v)."
 
-# ── 2. Instala gws CLI ───────────────────────────────────────────────────────
+# ── 2. Install the gws CLI ───────────────────────────────────────────────────
 if command -v gws &>/dev/null; then
-  info "gws CLI já instalado: $(gws --version 2>/dev/null || echo 'versão desconhecida')"
+  info "gws CLI already installed: $(gws --version 2>/dev/null || echo 'unknown version')"
 else
-  info "Instalando @googleworkspace/cli globalmente..."
+  info "Installing @googleworkspace/cli globally..."
   npm install -g @googleworkspace/cli
-  info "gws CLI instalado com sucesso."
+  info "gws CLI installed."
 fi
 
-# ── 3. Verifica jq (para processar JSON) ────────────────────────────────────
+# ── 3. Check jq (used to process JSON output) ────────────────────────────────
 if ! command -v jq &>/dev/null; then
-  warn "jq não encontrado. Recomendado para processar saídas do gws."
+  warn "jq not found. Recommended for processing gws output."
   if command -v brew &>/dev/null; then
-    info "Instalando jq via Homebrew..."
+    info "Installing jq via Homebrew..."
     brew install jq
   else
-    warn "Instale jq manualmente: https://jqlang.github.io/jq/download/"
+    warn "Install jq manually: https://jqlang.github.io/jq/download/"
   fi
 else
-  info "jq $(jq --version) encontrado."
+  info "Found jq $(jq --version)."
 fi
 
-# ── 4. Autenticação ──────────────────────────────────────────────────────────
+# ── 4. Authentication ────────────────────────────────────────────────────────
 echo ""
-info "Verificando autenticação com Google Workspace..."
+info "Checking Google Workspace authentication..."
 
 if gws auth status &>/dev/null; then
-  info "Já autenticado. Tudo pronto!"
+  info "Already authenticated."
 else
   echo ""
   echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-  echo "  Configuração de Autenticação Google"
+  echo "  Google authentication setup"
   echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
   echo ""
-  echo "O setup vai abrir o navegador para autenticação OAuth."
-  echo "Você precisará de uma conta Google e permissões para:"
-  echo "  • Gmail (leitura e modificação)"
-  echo "  • Calendar (leitura e modificação)"
-  echo "  • Drive (leitura e modificação)"
+  echo "This will open your browser for OAuth authentication."
+  echo "You will need a Google account and will be asked to grant:"
+  echo "  • Gmail (read and modify)"
+  echo "  • Calendar (read and modify)"
+  echo "  • Drive (read and modify)"
   echo ""
-  read -p "Pressione ENTER para iniciar a autenticação..."
+  echo "These are broad read-write scopes. The plugin always asks before"
+  echo "acting, but the token itself can do anything the scopes allow."
+  echo ""
+  read -r -p "Press ENTER to start authentication..."
   gws auth setup
-  info "Autenticação concluída!"
+  info "Authentication complete."
 fi
 
-# ── 5. Teste rápido ──────────────────────────────────────────────────────────
+# ── 5. Smoke test ────────────────────────────────────────────────────────────
+# Uses the same invocation shape as the /gorg-* commands, so a pass here means
+# those commands will work too.
 echo ""
-info "Testando conexão com Gmail..."
-if gws gmail messages list --maxResults=1 &>/dev/null; then
-  info "Conexão com Gmail: OK"
+info "Testing the Gmail connection..."
+if gws gmail users messages list --params '{"userId": "me", "maxResults": 1}' &>/dev/null; then
+  info "Gmail connection: OK"
 else
-  warn "Não foi possível conectar ao Gmail. Verifique as permissões e rode 'gws auth setup' novamente."
+  warn "Could not reach Gmail. Check the granted permissions and re-run 'gws auth setup'."
 fi
 
 echo ""
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo -e "  ${GREEN}Setup concluído!${NC} Abra esta pasta no Claude Code:"
+echo -e "  ${GREEN}Setup complete.${NC} Open this folder in Claude Code:"
 echo "  claude ."
 echo ""
-echo "  Comandos disponíveis:"
-echo "    /gorg-status    — visão geral da conta"
-echo "    /gorg-inbox     — organizar Gmail"
-echo "    /gorg-calendar  — organizar Calendar"
-echo "    /gorg-drive     — organizar Drive"
+echo "  Available commands:"
+echo "    /gorg-status    — account overview"
+echo "    /gorg-inbox     — organize Gmail"
+echo "    /gorg-calendar  — organize Calendar"
+echo "    /gorg-drive     — organize Drive"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"

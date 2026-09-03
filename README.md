@@ -1,108 +1,117 @@
 # Google Organizer — Claude Code Plugin
 
-Plugin para Claude Code que usa o [Google Workspace CLI](https://github.com/googleworkspace/cli) para organizar Gmail, Calendar e Drive via conversação guiada.
+A Claude Code plugin that uses the [Google Workspace CLI](https://github.com/googleworkspace/cli)
+to organize Gmail, Calendar and Drive through guided conversation.
 
-Claude analisa seus dados do Google, apresenta um resumo e executa ações **somente com sua aprovação**.
+Claude reads your Google data, shows you what it found, and acts **only on what you approve**.
+Nothing is modified without your confirmation.
 
-## Comandos
+## Commands
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `/gorg-status` | Dashboard: emails não lidos, próximos eventos, arquivos recentes |
-| `/gorg-inbox` | Organiza Gmail: agrupa, cria labels, arquiva newsletters |
-| `/gorg-calendar` | Organiza Calendar: detecta conflitos, dias sobrecarregados |
-| `/gorg-drive` | Organiza Drive: arquivos soltos, duplicatas, estrutura de pastas |
+| `/gorg-status` | Dashboard: unread mail, upcoming events, recent files |
+| `/gorg-inbox` | Gmail: group by sender, create labels, archive newsletters |
+| `/gorg-calendar` | Calendar: find conflicts and overloaded days |
+| `/gorg-drive` | Drive: loose files, likely duplicates, folder structure |
 
-## Instalação
+## Installation
 
-### Pré-requisitos
+### Prerequisites
 
 - [Node.js](https://nodejs.org) >= 18
-- [Claude Code](https://claude.ai/code) instalado (`npm install -g @anthropic-ai/claude-code`)
+- [Claude Code](https://claude.ai/code) (`npm install -g @anthropic-ai/claude-code`)
 
-### 1. Clone o repositório
+### 1. Clone the repository
 
 ```bash
-git clone https://github.com/<seu-usuario>/googleCliorganizer
-cd googleCliorganizer
+git clone https://github.com/caioplcerda/Google-Workspace-Organizer
+cd Google-Workspace-Organizer
 ```
 
-### 2. Rode o setup
+### 2. Run the setup
 
 ```bash
 chmod +x scripts/setup.sh
 ./scripts/setup.sh
 ```
 
-O script vai:
-- Instalar o `gws` CLI (`@googleworkspace/cli`)
-- Instalar `jq` (recomendado, via Homebrew no macOS)
-- Abrir autenticação OAuth com sua conta Google
+The script will:
+- Install the `gws` CLI (`@googleworkspace/cli`)
+- Install `jq` (recommended, via Homebrew on macOS)
+- Open OAuth authentication with your Google account
 
-### 3. Abra no Claude Code
+### 3. Open in Claude Code
 
 ```bash
 claude .
 ```
 
-Os comandos `/gorg-*` ficam disponíveis automaticamente.
+The `/gorg-*` commands become available automatically.
 
-## Como funciona
+## How it works
 
-1. Você digita um comando como `/gorg-inbox`
-2. Claude busca seus dados via `gws` CLI
-3. Analisa padrões e apresenta um resumo
-4. Propõe ações específicas
-5. Executa **somente** o que você aprovar
+1. You run a command such as `/gorg-inbox`
+2. Claude fetches your data through the `gws` CLI
+3. It analyses the patterns and shows you a summary
+4. It proposes specific actions
+5. It executes **only** what you approve
 
-Nada é modificado sem sua confirmação.
+Every command follows the same shape: check auth → collect → analyse → propose → execute on
+approval. Archiving is preferred over deleting throughout, because archiving is reversible.
 
-## Permissões necessárias (OAuth)
+## OAuth permissions
 
-Durante o `gws auth setup`, você vai autorizar:
+During `gws auth setup` you will authorize:
 
-- **Gmail**: leitura de mensagens, criação de labels, arquivamento
-- **Calendar**: leitura e edição de eventos
-- **Drive**: leitura e organização de arquivos
+- **Gmail** — read messages, create labels, archive
+- **Calendar** — read and edit events
+- **Drive** — read and organize files
 
-## Autenticação em outra máquina
+These are broad, read-write scopes. The plugin's own safety rule is that Claude never acts
+without your explicit approval, but the token itself can do anything the scopes allow — so
+treat it like any other credential.
 
-Se você já tem uma máquina autenticada, pode exportar as credenciais:
+## Authenticating on another machine
+
+If one machine is already authenticated, you can move the credentials:
 
 ```bash
-# Na máquina autenticada
+# On the authenticated machine
 gws auth export > credentials.json
 
-# Na nova máquina
+# On the new machine
 export GOOGLE_WORKSPACE_CLI_TOKEN=$(cat credentials.json)
 ```
 
-Nunca comite `credentials.json` no Git.
+`credentials.json` is a live credential for your entire Google account. Never commit it, never
+paste it into a chat or an issue, and delete it once the new machine is set up. It is covered
+by `.gitignore` here, but that only protects this repository.
 
-## Estrutura do projeto
+## Project structure
 
 ```
-googleCliorganizer/
+Google-Workspace-Organizer/
 ├── .claude/
-│   └── commands/           # Skills do Claude Code
+│   └── commands/           # Claude Code slash commands
 │       ├── gorg-status.md
 │       ├── gorg-inbox.md
 │       ├── gorg-calendar.md
 │       └── gorg-drive.md
 ├── scripts/
-│   └── setup.sh            # Setup automatizado
-├── CLAUDE.md               # Contexto para o Claude
+│   └── setup.sh            # Automated setup
+├── CLAUDE.md               # Context and rules for Claude
 └── README.md
 ```
 
-## Contribuindo
+## Contributing
 
-Pull requests são bem-vindos. Para adicionar um novo fluxo:
+Pull requests welcome. To add a new flow:
 
-1. Crie um arquivo `.claude/commands/gorg-<nome>.md`
-2. Siga o padrão dos comandos existentes (verificar auth → coletar → analisar → propor → executar com aprovação)
-3. Documente no README
+1. Create `.claude/commands/gorg-<name>.md`
+2. Follow the existing pattern: check auth → collect → analyse → propose → execute on approval
+3. Document it in the README
 
-## Licença
+## Licence
 
-MIT
+MIT — see [LICENSE](LICENSE).

@@ -1,4 +1,4 @@
-# Credenciais — NUNCA commitar
+# Credentials — NEVER commit these
 client_secret*.json
 credentials*.json
 *.enc
